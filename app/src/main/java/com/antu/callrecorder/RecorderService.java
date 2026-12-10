@@ -62,7 +62,8 @@ public class RecorderService extends AccessibilityService {
             try(Cursor c=getContentResolver().query(CallLog.Calls.CONTENT_URI,new String[]{CallLog.Calls.NUMBER},CallLog.Calls.DATE+">=?",new String[]{String.valueOf(since-120000)},CallLog.Calls.DATE+" DESC")){if(c!=null&&c.moveToFirst())number=c.getString(0);}
             if(number==null||number.isEmpty())return;String label=number;
             if(granted(Manifest.permission.READ_CONTACTS)){Uri lookup=Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI,Uri.encode(number));try(Cursor c=getContentResolver().query(lookup,new String[]{ContactsContract.PhoneLookup.DISPLAY_NAME},null,null,null)){if(c!=null&&c.moveToFirst())label=c.getString(0);}}
-            String safeLabel=label.replace("/", "_").replace("\\\\", "_").replace(":", "_").replace("*", "_").replace("?", "_").replace("\\\"", "_").replace("<", "_").replace(">", "_").replace("|", "_");\n            ContentValues values=new ContentValues();values.put(MediaStore.Audio.Media.DISPLAY_NAME,safeLabel+"_"+time+".m4a");getContentResolver().update(saved,values,null,null);
+            String safeLabel=label.replaceAll("[^A-Za-z0-9_-]", "_");
+            ContentValues values=new ContentValues();values.put(MediaStore.Audio.Media.DISPLAY_NAME,safeLabel+"_"+time+".m4a");getContentResolver().update(saved,values,null,null);
         }catch(Exception e){Log.w(TAG,"could not add caller name",e);}
     }
     private void release(boolean keep){
